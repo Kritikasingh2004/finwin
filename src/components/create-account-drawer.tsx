@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/form";
 import { createAccount } from "@/actions/dashboard.action";
 import { accountSchema } from "@/app/lib/schema";
-import { Account, Prisma } from ".prisma/client";
+import { Account } from ".prisma/client";
 
 export function CreateAccountDrawer({
   children,

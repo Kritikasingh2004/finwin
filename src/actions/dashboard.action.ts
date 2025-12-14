@@ -59,3 +59,78 @@ export async function createAccount(data: AccountFormData) {
     );
   }
 }
+
+export async function getUserAccounts() {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  const user = await prisma.user.findUnique({
+    where: { clerkUserId: userId },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  try {
+    const accounts = await prisma.account.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      include: {
+        _count: {
+          select: {
+            transactions: true,
+          },
+        },
+      },
+    });
+
+    return accounts.map((account) => ({
+      ...account,
+      balance: Number(account.balance),
+    }));
+  } catch (error) {
+    throw new Error(
+      error instanceof Error ? error.message : "Failed to fetch accounts",
+    );
+  }
+}
+
+export async function getDashboardData() {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+
+  const user = await prisma.user.findUnique({
+    where: { clerkUserId: userId },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  try {
+    // Get all user transactions with account information
+    const transactions = await prisma.transaction.findMany({
+      where: { userId: user.id },
+      orderBy: { date: "desc" },
+      include: {
+        account: {
+          select: {
+            name: true,
+            type: true,
+          },
+        },
+      },
+    });
+
+    // Convert Decimal amounts to numbers
+    return transactions.map((transaction) => ({
+      ...transaction,
+      amount: Number(transaction.amount),
+    }));
+  } catch (error) {
+    throw new Error(
+      error instanceof Error ? error.message : "Failed to fetch dashboard data",
+    );
+  }
+}
