@@ -51,7 +51,7 @@ model Transaction {
   description        String?
   date               DateTime
   category           String
-  recieptUrl         String?
+  receiptUrl         String?
   isRecurring        Boolean             @default(false)
   recurrenceInterval RecurrenceInterval? //only used if isRecurring is true
   nextRecurringDate  DateTime? //next date for the recurring transaction
